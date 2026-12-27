@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise L10n QA Pipeline</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
+    body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    textarea { width: 100%; min-height: 160px; font-family: ui-monospace, monospace; font-size: 0.85rem; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-weight: 600; cursor: pointer; margin-right: 0.5rem; margin-top: 0.75rem; }
+    button.secondary { background: #e2e8f0; color: #0f172a; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 8px; min-height: 120px; }
+  </style>
+</head>
+<body>
+  <h1>Enterprise Localization QA Pipeline</h1>
+  <p>Distributed ADK + A2A pipeline: <strong>L10n Auditor &rarr; Release Judge (loop) &rarr; Report Builder</strong></p>
+  <div class="card">
+    <textarea id="prompt" placeholder="Paste a localization bundle JSON payload..."></textarea>
+    <div>
+      <button id="loadFixture" class="secondary">Load Sample Bundle</button>
+      <button id="runBtn">Run L10n QA Audit</button>
+    </div>
+  </div>
+  <div class="card"><pre id="output">Output will stream here...</pre></div>
+  <script>
+    const promptEl = document.getElementById('prompt');
+    const outputEl = document.getElementById('output');
+    document.getElementById('loadFixture').onclick = async () => {
+      promptEl.value = JSON.stringify(await (await fetch('/api/fixture')).json(), null, 2);
+    };
+    document.getElementById('runBtn').onclick = async () => {
+      if (!promptEl.value.trim()) return;
+      outputEl.textContent = '';
+      const res = await fetch('/api/chat_stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptEl.value }) });
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n'); buf = lines.pop();
+        for (const l of lines) {
+          if (!l.startsWith('data:')) continue;
+          try { const e = JSON.parse(l.slice(5).trim()); const t = e?.content?.parts?.[0]?.text; if (t) outputEl.textContent += `\n\n[${e.author || 'agent'}]\n${t}`; } catch {}
+        }
+      }
+    };
+  </script>
+</body>
+</html>

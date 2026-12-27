@@ -1,0 +1,27 @@
+{
+  "bundle_id": "checkout-ui-v4.2",
+  "source_locale": "en-US",
+  "max_expansion_ratio": 1.35,
+  "glossary": {
+    "Invoice": {"de-DE": "Rechnung", "ar-SA": "فاتورة"},
+    "Workspace": {"de-DE": "Arbeitsbereich", "ar-SA": "مساحة العمل"}
+  },
+  "entries": [
+    {
+      "key": "checkout.welcome",
+      "source": "Hello {user_name}, your Invoice #{order_id} is ready in your Workspace.",
+      "translations": {
+        "de-DE": "Hallo {user_name}, Ihre Rechnung #{order_id} ist in Ihrem Workspace bereit.",
+        "ar-SA": "مرحبا {user}، فاتورتك #{order_id} جاهزة."
+      }
+    },
+    {
+      "key": "privacy.consent",
+      "source": "By continuing, you accept our data processing terms.",
+      "translations": {
+        "de-DE": "Wenn Sie fortfahren, stimmen Sie unseren sehr langen und ausführlichen Bedingungen zur Verarbeitung personenbezogener Daten gemäß den aktuellen Richtlinien zu.",
+        "ar-SA": "بالمتابعة، فإنك توافق على شروط معالجة البيانات الخاصة بنا."
+      }
+    }
+  ]
+}
